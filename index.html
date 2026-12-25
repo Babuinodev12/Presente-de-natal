@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu presente pra ela</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      background: #55000e;
+      color: #2dc200;
+    }
+
+    /* Título grande: ocupa a largura da tela e se adapta ao tamanho */
+    header {
+      padding: 6vw 5vw 3vw;
+    }
+
+    h1 {
+      font-size: clamp(3.5rem, 16vw, 18rem);
+      line-height: 0.9;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Grade: 5 colunas. Cada par (foto + texto) fica numa linha. */
+    .galeria {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;       /* centraliza foto e texto na vertical */
+      gap: 2rem 1rem;
+      padding: 3vw 5vw 6vw;
+    }
+
+    /* ---------- BASE: vale para TODAS as fotos ---------- */
+    .foto {
+      background: #747474;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;                       /* mostra que é clicável */
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .foto:hover,
+    .foto:focus-visible {
+      transform: scale(1.03);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      outline: none;
+    }
+
+    .foto img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ---------- BASE: vale para todos os textos ---------- */
+    .texto {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1rem;
+      color: #ffe600;
+    }
+
+    .texto h2 {
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      margin-bottom: 0.5rem;
+    }
+
+    /* O título (h2) fica sempre visível; o parágrafo só aparece no destaque ao clicar na foto.
+       (Para mostrar o parágrafo na página também, apague a linha "display: none") */
+    .texto p {
+      display: none;
+      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      line-height: 1.5;
+    }
+
+    /* =====================================================
+       ORDEM NA PÁGINA (de cima para baixo):
+       linha 1 = sorvete | linha 2 = matando aula | linha 3 = skincare
+       linha 4 = timbre  | linha 5 = park
+
+       Para trocar a ordem, mude o número do grid-row da foto
+       E do texto dela (os dois têm que ficar na mesma linha).
+
+       grid-column: 1 / span 2 -> começa na coluna 1 e ocupa 2 (colunas de 1 a 5)
+       aspect-ratio            -> formato: 1 / 1 quadrada, 16 / 9 larga, 3 / 4 em pé
+       object-fit              -> cover (preenche e corta) ou contain (mostra inteira)
+       object-position         -> parte da foto que aparece quando corta
+       transform: scale(N)     -> zoom (1 = normal)
+
+       PARA DIMINUIR UMA FOTO: reduza o "span" (ex.: de 2 para 1)
+       ===================================================== */
+
+    /* LINHA 1: foto sorvete + texto 2 */
+    .f2 {
+      grid-column: 1 / span 2;
+      grid-row: 2;
+      aspect-ratio: 3 / 4;
+    }
+    .f2 img {
+      object-fit: contain;
+      object-position: center center;
+      transform: scale(1);
+    }
+    .t2 {
+      grid-column: 3 / span 4;
+      grid-row: 2;
+    }
+
+    /* LINHA 2: texto 4 + foto matando aula */
+    .t4 {
+      grid-column: 1 / span 3;
+      grid-row: 3;
+    }
+    .f4 {
+      grid-column: 5 / span 14;
+      grid-row: 3;
+      aspect-ratio: 1 / 1;
+    }
+    .f4 img {
+      object-fit: cover;
+      object-position: center center;
+      transform: scale(1);
+    }
+
+    /* LINHA 3: foto skincare + texto 5 */
+    .f5 {
+      grid-column: 1 / span 3;
+      grid-row: 4;
+      aspect-ratio: 16 / 9;
+    }
+    .f5 img {
+      object-fit: cover;
+      object-position: center center;
+      transform: scale(1);
+    }
+    .t5 {
+      grid-column: 4 / span 3;
+      grid-row: 4;
+    }
+
+    /* LINHA 4: texto 1 + foto timbre */
+    .t1 {
+      grid-column: 1 / span 3;
+      grid-row: 5;
+    }
+    .f1 {
+      grid-column: 4 / span 14;
+      grid-row: 5;
+      aspect-ratio: 16 / 9;
+    }
+    .f1 img {
+      object-fit: cover;
+      object-position: center center;
+      transform: scale(1);
+    }
+
+    /* LINHA 5: foto park + texto 3 */
+    .f3 {
+      grid-column: 1 / span 2;
+      grid-row: 6;
+      aspect-ratio: 1 / 1;
+    }
+    .f3 img {
+      object-fit: cover;
+      object-position: center center;
+      transform: scale(1);
+    }
+    .t3 {
+      grid-column: 3 / span 3;
+      grid-row: 6;
+    }
+
+    /* LINHA 6 (FINAL): foto centralizada e maior + texto embaixo
+       grid-column: 1 / -1 -> usa a largura toda e o justify-self centraliza
+       width               -> tamanho da foto (aumente/diminua a % para mudar) */
+    .f6 {
+      grid-column: 2 / -1;
+      grid-row: 7;
+      justify-self: center;
+      width: 70%;
+      aspect-ratio: 16 / 9;
+    }
+    .f6 img {
+      object-fit: cover;
+      object-position: center center;
+      transform: scale(1);
+    }
+    .t6 {
+      grid-column: 2 / -1;
+      grid-row: 8;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* A foto final e o texto dela ficam escondidos até abrir o presente */
+    .f6,
+    .t6 {
+      display: none;
+    }
+    .f6.revelado {
+      display: block;
+      animation: surgir 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+    .t6.revelado {
+      display: flex;
+      animation: surgir-texto 0.8s ease 0.3s both;
+    }
+
+    @keyframes surgir {
+      0%   { opacity: 0; transform: scale(0.15) translateY(80px) rotate(-8deg); }
+      60%  { opacity: 1; transform: scale(1.06) translateY(-10px) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotate(0); }
+    }
+    @keyframes surgir-texto {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- PRESENTE (caixa que abre) ---------- */
+    .presente {
+      grid-column: 2 / -1;
+      grid-row: 7;
+      justify-self: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 0;
+      transition: opacity 0.4s ease;
+    }
+    .presente.some {
+      opacity: 0;
+    }
+
+    .presente-dica {
+      color: #ffe600;
+      font-size: clamp(1.1rem, 2vw, 1.6rem);
+      margin-bottom: 2.5rem;
+      text-align: center;
+    }
+
+    .caixa-presente {
+      position: relative;
+      width: 160px;
+      height: 160px;
+    }
+    .caixa-presente.abrindo {
+      animation: balancar 0.7s ease-in-out;
+    }
+
+    .caixa-corpo,
+    .caixa-tampa {
+      position: absolute;
+    }
+    .caixa-corpo {
+      left: 10px;
+      top: 62px;
+      width: 140px;
+      height: 98px;
+      background: #c1121f;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+    .caixa-tampa {
+      left: 0;
+      top: 28px;
+      width: 160px;
+      height: 34px;
+      background: #e5383b;
+      border-radius: 6px;
+      transition: transform 0.8s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.8s ease;
+    }
+
+    /* fita amarela (vertical) no corpo e na tampa */
+    .caixa-corpo::after,
+    .caixa-tampa::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 26px;
+      height: 100%;
+      transform: translateX(-50%);
+      background: #ffe600;
+    }
+
+    /* laço em cima da tampa */
+    .laco {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      z-index: 2;
+    }
+    .laco::before,
+    .laco::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 30px;
+      height: 30px;
+      border: 7px solid #ffe600;
+      border-radius: 50%;
+    }
+    .laco::before {
+      left: -32px;
+      transform: rotate(-25deg);
+    }
+    .laco::after {
+      left: 2px;
+      transform: rotate(25deg);
+    }
+
+    /* brilho que sai de dentro da caixa quando abre */
+    .brilho {
+      position: absolute;
+      inset: -60px;
+      background: radial-gradient(circle, rgba(255, 230, 0, 0.85), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    /* caixa aberta: a tampa voa para cima e o brilho acende */
+    .caixa-presente.aberto .caixa-tampa {
+      transform: translateY(-110px) rotate(-18deg);
+      opacity: 0;
+    }
+    .caixa-presente.aberto .brilho {
+      opacity: 1;
+    }
+
+    @keyframes balancar {
+      0%, 100% { transform: rotate(0); }
+      20%      { transform: rotate(-7deg); }
+      40%      { transform: rotate(7deg); }
+      60%      { transform: rotate(-5deg); }
+      80%      { transform: rotate(5deg); }
+    }
+
+    .botao-presente {
+      margin-top: 2.5rem;
+      padding: 0.9rem 2.2rem;
+      background: #ffe600;
+      color: #55000e;
+      border: none;
+      border-radius: 999px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.3s ease;
+    }
+    .botao-presente:hover {
+      transform: scale(1.06);
+    }
+    .botao-presente:disabled {
+      opacity: 0;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* =====================================================
+       DESTAQUE (aparece ao clicar numa foto)
+       foto grande de um lado, texto do outro
+       ===================================================== */
+    .destaque {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3vw;
+      padding: 5vw;
+      background: rgba(20, 0, 4, 0.92);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .destaque.aberto {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .destaque-foto {
+      flex: 1 1 55%;
+      max-width: 55%;
+      max-height: 90vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0.92);
+      transition: transform 0.25s ease;
+    }
+
+    .destaque.aberto .destaque-foto {
+      transform: scale(1);
+    }
+
+    .destaque-foto img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .destaque-texto {
+      flex: 1 1 35%;
+      color: #ffe600;
+      transform: translateX(20px);
+      transition: transform 0.25s ease;
+    }
+
+    .destaque.aberto .destaque-texto {
+      transform: translateX(0);
+    }
+
+    .destaque-texto h2 {
+      font-size: clamp(1.8rem, 4vw, 3.5rem);
+      line-height: 1;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+    }
+
+    .destaque-texto p {
+      font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+      line-height: 1.5;
+    }
+
+    /* Capa do álbum (foto pequena da música) */
+    .capa {
+      display: block;
+      width: clamp(80px, 10vw, 150px);
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .destaque-fechar {
+      position: absolute;
+      top: 1.5rem;
+      right: 2rem;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 2.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .destaque-fechar:hover {
+      color: #ffe600;
+    }
+
+    /* Celular: tudo em uma coluna, na ordem do HTML (fica por último para valer) */
+    @media (max-width: 700px) {
+      .galeria {
+        grid-template-columns: 1fr;
+      }
+      .galeria > * {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      .f6 {
+        width: 100%;
+      }
+
+      /* No celular o destaque fica foto em cima, texto embaixo */
+      .destaque {
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 4rem 1.5rem 1.5rem;
+        overflow-y: auto;
+      }
+      .destaque-foto {
+        flex: 0 0 auto;
+        max-width: 100%;
+      }
+      .destaque-foto img {
+        max-height: 55vh;
+      }
+      .destaque-texto {
+        flex: 0 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>como <br>chegamos<br>aqui?</h1>
+  </header>
+
+  <main class="galeria">
+
+    <div class="foto f2" data-musica="musica sorvete.mp3" data-capa="capa sorvete.jpg"><img src="foto com ela sorvete.jpg" alt="Foto com ela tomando sorvete"></div>
+    <div class="texto t2">
+      <h2>SERA QUE ROLA?</h2>
+      <p>Essa foto pode ser ate algo bem besta mas ainda assim é uma das minhas favoritas, pois foi olhando essa foto que eu me peguei pensando em voce junto comigo,dessa vez de verdade.</p>
+    </div>
+
+    <div class="foto f4" data-musica="musica matando aula.mp3" data-capa="capa matando aula.jpg" data-volume="0.2"><img src="foto com ela matando aula.jpg" alt="Foto com ela matando aula"></div>
+    <div class="texto t4">
+      <h2>APENAS AMIGOS</h2>
+      <p>Eu nunca vou me esquecer o sentimento que eu tive quando voce foi embora e eu olhei pra essa foto, "nao era pra ser tao fofo assim", se a gente nao era nada, pq pareciamos ser tudo?</p>
+    </div>
+
+    <div class="foto f5" data-musica="musica skincare.mp3" data-capa="capa skincare.jpg"><img src="foto com ela skincare.jpg" alt="Foto com ela fazendo skincare"></div>
+    <div class="texto t5">
+      <h2>PROXIMOS DEMAIS</h2>
+      <p>Fala serio, a gente tava fazendo skin care juntos com voce no meu colo, nem a gente mesmo acreditava nesses papo de "a gente é so amigo".</p>
+    </div>
+ 
+    <div class="foto f1" data-musica="musica timbre.mp3" data-capa="capa timbre.jpg"><img src="foto com ela timbre.jpg" alt="Foto com ela no timbre"></div>
+    <div class="texto t1">
+      <h2>CAIU A FICHA</h2>
+      <p>E depois de colocar de lado todos os meus medos e insegurancas eu percebi que nao havia um motivo para segurar tudo oque eu sinto por voce.</p>
+    </div>
+
+    <div class="foto f3" data-musica="musica park.mp3" data-capa="capa park.jpg"><img src="foto com ela park.jpg" alt="Foto com ela no parque"></div>
+    <div class="texto t3">
+      <h2>FINALMENTE CASAL</h2>
+      <p>Finalmente criei a coragem pra te pedir em namoro, e esse foi o nosso primeiro role como casal de verdade, ainda uso de wallpaper no celular e sinceramente nao pretendo tirar nunca.</p>
+    </div>
+
+    <!-- PRESENTE: o botão abre a caixa e revela a foto final (fica escondida até lá) -->
+    <div class="presente" id="presente">
+      <p class="presente-dica">Ainda tem mais uma coisinha</p>
+      <div class="caixa-presente" id="caixa-presente">
+        <div class="brilho"></div>
+        <div class="caixa-corpo"></div>
+        <div class="caixa-tampa"><span class="laco"></span></div>
+      </div>
+      <button class="botao-presente" id="botao-presente" type="button">Abrir presente</button>
+    </div>
+
+    <!-- FOTO FINAL: centralizada e maior, no fim da página -->
+    <div class="foto f6" data-musica="musica final.mp3" data-capa="capa final.jpg"><img src="foto com ela final.jpg" alt="Foto final"></div>
+    <div class="texto t6">
+      <h2>A MINHA PRINCESA</h2>
+      <p>Você é a mais especial que eu já conheci so tenho a agradecer por ter você na minha vida.(nunca que eu ia esquecer do lagum)</p>
+    </div>
+
+
+  </main>
+
+  <!-- Janela de destaque (preenchida pelo JavaScript ao clicar numa foto) -->
+  <div class="destaque" id="destaque" aria-hidden="true">
+    <button class="destaque-fechar" id="fechar" aria-label="Fechar">&times;</button>
+    <div class="destaque-foto"><img id="destaque-img" src="" alt=""></div>
+    <div class="destaque-texto" id="destaque-texto">
+      <img class="capa" id="destaque-capa" src="" alt="Capa do álbum da música">
+      <div id="destaque-conteudo"></div>
+    </div>
+  </div>
+
+  <script>
+    const destaque = document.getElementById('destaque');
+    const destaqueImg = document.getElementById('destaque-img');
+    const destaqueTexto = document.getElementById('destaque-texto');
+    const botaoFechar = document.getElementById('fechar');
+    const destaqueCapa = document.getElementById('destaque-capa');
+    const destaqueConteudo = document.getElementById('destaque-conteudo');
+
+    // Música: cada foto tem o seu arquivo no atributo data-musica (lá no HTML).
+    // Se uma foto não tiver data-musica, nenhuma música toca.
+    const player = new Audio();
+    player.loop = true;   // repete enquanto a foto estiver aberta (mude para false para tocar só uma vez)
+    const VOLUME_PADRAO = 0.5;  // volume de 0 a 1, usado nas fotos que não têm data-volume
+
+    function tocar(arquivo, volume) {
+      if (!arquivo) return;
+      // data-volume na foto muda o volume só daquela música (ex.: data-volume="0.3")
+      player.volume = volume !== undefined ? Number(volume) : VOLUME_PADRAO;
+      player.src = arquivo;
+      // catch: se o arquivo não existir, a página segue funcionando normalmente
+      player.play().catch(() => {});
+    }
+
+    function parar() {
+      player.pause();
+      player.currentTime = 0;
+    }
+
+    // Abre o destaque com a foto clicada e o texto que vem logo depois dela no HTML
+    function abrir(foto) {
+      tocar(foto.dataset.musica, foto.dataset.volume);
+      const img = foto.querySelector('img');
+      const texto = foto.nextElementSibling; // o .texto que acompanha essa foto
+
+      destaqueImg.src = img.src;
+      destaqueImg.alt = img.alt;
+      destaqueConteudo.innerHTML = texto ? texto.innerHTML : '';
+
+      // Capa do álbum: se a foto não tiver data-capa, a capa fica escondida
+      if (foto.dataset.capa) {
+        destaqueCapa.src = foto.dataset.capa;
+        destaqueCapa.style.display = 'block';
+      } else {
+        destaqueCapa.style.display = 'none';
+      }
+
+      destaque.classList.add('aberto');
+      destaque.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden'; // trava a rolagem do fundo
+    }
+
+    function fechar() {
+      parar();
+      destaque.classList.remove('aberto');
+      destaque.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    // Deixa todas as fotos clicáveis (mouse, toque e teclado)
+    document.querySelectorAll('.foto').forEach(foto => {
+      foto.setAttribute('tabindex', '0');
+      foto.setAttribute('role', 'button');
+      foto.addEventListener('click', () => abrir(foto));
+      foto.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          abrir(foto);
+        }
+      });
+    });
+
+    // ---------- PRESENTE: botão que abre a caixa e revela a foto final ----------
+    const presente = document.getElementById('presente');
+    const caixa = document.getElementById('caixa-presente');
+    const botaoPresente = document.getElementById('botao-presente');
+    const fotoFinal = document.querySelector('.f6');
+    const textoFinal = document.querySelector('.t6');
+
+    botaoPresente.addEventListener('click', () => {
+      botaoPresente.disabled = true;
+      caixa.classList.add('abrindo');                       // 1) a caixa balança
+
+      setTimeout(() => caixa.classList.add('aberto'), 700); // 2) a tampa voa e o brilho acende
+
+      setTimeout(() => presente.classList.add('some'), 1500); // 3) a caixa some devagar
+
+      setTimeout(() => {                                    // 4) a foto surge no lugar
+        presente.style.display = 'none';
+        fotoFinal.classList.add('revelado');
+        textoFinal.classList.add('revelado');
+        fotoFinal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 1900);
+    });
+
+    // Fecha: botão X, clique no fundo escuro, ou tecla Esc
+    botaoFechar.addEventListener('click', fechar);
+    destaque.addEventListener('click', e => {
+      if (e.target === destaque) fechar();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') fechar();
+    });
+  </script>
+
+</body>
+</html>
